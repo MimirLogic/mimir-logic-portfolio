@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mimir Logic — AI Tools for the Floor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --deep-forge: #0E2A3A;
+    --arc-flash: #2EC5FF;
+    --circuit-teal: #1FA3C9;
+    --bronze-core: #8A6A4A;
+    --worn-steel: #9A8F82;
+    --mill-floor: #E7E1D6;
+    --iron-text: #2F2A25;
+    --display: 'Cinzel', serif;
+    --mono: 'Share Tech Mono', monospace;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--iron-text); color: var(--mill-floor); font-family: var(--mono); }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--iron-text); }
+  ::-webkit-scrollbar-thumb { background: #9A8F8244; }
+
+  @keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes rotOuter { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+  .fade-up-1 { animation: fadeUp 0.8s ease 0.1s forwards; opacity: 0; }
+  .fade-up-2 { animation: fadeUp 0.8s ease 0.25s forwards; opacity: 0; }
+  .fade-up-3 { animation: fadeUp 0.8s ease 0.4s forwards; opacity: 0; }
+  .fade-up-4 { animation: fadeUp 0.8s ease 0.55s forwards; opacity: 0; }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: #2F2A25f0; backdrop-filter: blur(10px);
+    border-bottom: 1px solid #9A8F8222;
+    padding: 0 40px; height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 14px; }
+  .nav-logo { width: 28px; height: 28px; }
+  .nav-title { font-family: var(--display); font-size: 14px; font-weight: 700; letter-spacing: 4px; color: var(--mill-floor); }
+  .nav-title span { color: var(--arc-flash); }
+  .nav-sub { font-family: var(--mono); font-size: 8px; letter-spacing: 3px; color: var(--worn-steel); opacity: .6; margin-top: 2px; }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-link { font-family: var(--mono); font-size: 10px; letter-spacing: 3px; color: var(--worn-steel); text-decoration: none; transition: color .2s; }
+  .nav-link:hover { color: var(--arc-flash); }
+  .nav-cta { border: 1px solid #2EC5FF44; padding: 6px 16px; color: var(--arc-flash) !important; }
+
+  /* HERO */
+  header {
+    padding: 80px 40px 60px; max-width: 1000px; margin: 0 auto; position: relative;
+  }
+  .hero-grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(#9A8F8208 1px, transparent 1px), linear-gradient(90deg, #9A8F8208 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .hero-badge {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 4px; color: var(--arc-flash);
+    margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+  }
+  .pulse-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--arc-flash);
+    display: inline-block; animation: pulse 2s ease-in-out infinite;
+  }
+  h1 {
+    font-family: var(--display); font-size: clamp(28px, 6vw, 54px);
+    font-weight: 900; color: var(--mill-floor); line-height: 1.05;
+    letter-spacing: 4px; margin-bottom: 16px;
+  }
+  h1 .bronze { color: var(--bronze-core); }
+  .hero-rule { width: 60px; height: 2px; background: var(--arc-flash); margin-bottom: 24px; }
+  .hero-p {
+    font-family: var(--mono); font-size: 13px; color: var(--worn-steel);
+    line-height: 1.9; max-width: 560px;
+    border-left: 2px solid var(--arc-flash); padding-left: 20px;
+  }
+  .stats { display: flex; gap: 40px; margin-top: 48px; flex-wrap: wrap; }
+  .stat-num { font-family: var(--display); font-size: 28px; font-weight: 700; color: var(--arc-flash); letter-spacing: 2px; }
+  .stat-label { font-family: var(--mono); font-size: 9px; letter-spacing: 3px; color: var(--worn-steel); opacity: .7; margin-top: 4px; }
+
+  /* DIVIDER */
+  .section-divider {
+    max-width: 1000px; margin: 0 auto 60px; padding: 0 40px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .divider-line { flex: 1; height: 1px; background: #9A8F8222; }
+  .divider-label { font-family: var(--mono); font-size: 9px; letter-spacing: 4px; color: var(--worn-steel); opacity: .5; }
+
+  /* GRID */
+  .projects-grid {
+    max-width: 1000px; margin: 0 auto; padding: 0 40px 80px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 24px;
+  }
+
+  /* CARD */
+  .card {
+    background: #0E2A3A88; border: 1px solid #9A8F8222;
+    padding: 32px; position: relative; overflow: hidden;
+    transition: all .3s ease;
+  }
+  .card:hover { background: #0E2A3Acc; }
+  .card-accent-line {
+    position: absolute; top: 0; left: 0; right: 0; height: 2px; opacity: .3; transition: opacity .3s;
+  }
+  .card:hover .card-accent-line { opacity: .8; }
+  .card-index {
+    position: absolute; top: 20px; right: 28px;
+    font-family: var(--mono); font-size: 11px; color: var(--worn-steel); opacity: .3; letter-spacing: 2px;
+  }
+  .card-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .card-tag { font-family: var(--mono); font-size: 9px; letter-spacing: 3px; opacity: .8; }
+  .card-badge {
+    font-family: var(--mono); font-size: 9px; letter-spacing: 3px;
+    border: 1px solid; padding: 3px 10px; display: inline-block;
+  }
+  .card-name {
+    font-family: var(--display); font-size: 24px; font-weight: 700;
+    color: var(--mill-floor); letter-spacing: 3px; margin-bottom: 6px; line-height: 1.1;
+  }
+  .card-tagline { font-family: var(--mono); font-size: 9px; letter-spacing: 3px; opacity: .7; margin-bottom: 18px; }
+  .card-rule { height: 1px; background: #9A8F8222; margin-bottom: 18px; }
+  .card-desc { font-family: var(--mono); font-size: 12px; color: var(--worn-steel); line-height: 1.8; margin-bottom: 20px; }
+  .card-stack { display: flex; flex-wrap: wrap; gap: 8px; }
+  .stack-tag {
+    font-family: var(--mono); font-size: 9px; letter-spacing: 2px;
+    color: var(--worn-steel); border: 1px solid #9A8F8233; padding: 4px 10px; opacity: .7;
+  }
+
+  /* VIDEO SLOT */
+  .video-slot { margin-top: 20px; }
+  .video-btn {
+    display: flex; align-items: center; gap: 14px; padding: 16px 20px;
+    background: #0E2A3A88; border: 1px solid #9A8F8233;
+    text-decoration: none; transition: all .2s; cursor: pointer;
+  }
+  .video-btn:hover { background: var(--deep-forge); border-color: #2EC5FF66; }
+  .video-btn:hover .vbtn-circle { border-color: var(--arc-flash); background: #2EC5FF22; }
+  .video-btn:hover .vbtn-play { color: var(--arc-flash); }
+  .video-btn:hover .vbtn-label { color: var(--arc-flash); }
+  .vbtn-circle {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    border: 1px solid #9A8F8266; display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+  }
+  .vbtn-play { color: var(--worn-steel); font-size: 14px; transition: color .2s; }
+  .vbtn-label { font-family: var(--mono); font-size: 10px; color: var(--worn-steel); letter-spacing: 2px; transition: color .2s; }
+  .vbtn-sub { font-family: var(--mono); font-size: 9px; color: var(--worn-steel); letter-spacing: 1px; opacity: .5; margin-top: 3px; }
+  .video-placeholder {
+    display: flex; align-items: center; gap: 14px; padding: 16px 20px;
+    background: #0E2A3A44; border: 1px dashed #9A8F8222;
+  }
+  .vp-circle { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #9A8F8233; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .vp-label { font-family: var(--mono); font-size: 10px; color: var(--worn-steel); letter-spacing: 2px; opacity: .4; }
+
+  /* ABOUT */
+  .about-section {
+    border-top: 1px solid #9A8F8222; border-bottom: 1px solid #9A8F8222;
+    background: #0E2A3A66; padding: 60px 40px;
+  }
+  .about-grid { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .about-label { font-family: var(--mono); font-size: 9px; letter-spacing: 4px; color: var(--bronze-core); margin-bottom: 16px; }
+  .about-title { font-family: var(--display); font-size: 20px; font-weight: 700; color: var(--mill-floor); letter-spacing: 3px; margin-bottom: 16px; }
+  .about-p { font-family: var(--mono); font-size: 12px; color: var(--worn-steel); line-height: 1.9; }
+  .contact-links { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .contact-link {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 2px;
+    color: var(--worn-steel); text-decoration: none;
+    display: flex; align-items: center; gap: 10px; transition: color .2s;
+  }
+  .contact-link:hover { color: var(--arc-flash); }
+  .contact-icon { color: var(--arc-flash); }
+
+  /* FOOTER */
+  footer {
+    padding: 32px 40px; display: flex; justify-content: space-between; align-items: center;
+    max-width: 1000px; margin: 0 auto; opacity: .4;
+  }
+  .footer-text { font-family: var(--mono); font-size: 9px; letter-spacing: 3px; color: var(--worn-steel); }
+
+  @media (max-width: 640px) {
+    nav { padding: 0 20px; }
+    .nav-links { gap: 16px; }
+    header { padding: 40px 20px; }
+    .projects-grid { padding: 0 20px 60px; grid-template-columns: 1fr; }
+    .about-grid { grid-template-columns: 1fr; gap: 32px; }
+    .about-section { padding: 40px 20px; }
+    footer { padding: 24px 20px; flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <svg class="nav-logo" viewBox="0 0 28 28">
+      <polygon points="14,2 25,8 25,20 14,26 3,20 3,8" fill="none" stroke="#8A6A4A" stroke-width="1.5"/>
+      <polygon points="14,6 21,10 21,18 14,22 7,18 7,10" fill="none" stroke="#2EC5FF" stroke-width="0.8" opacity="0.5"/>
+      <circle cx="14" cy="14" r="2.5" fill="#2EC5FF" style="animation:pulse 3s ease-in-out infinite"/>
+    </svg>
+    <div>
+      <div class="nav-title">MIMIR<span>LOGIC</span></div>
+      <div class="nav-sub">LLC · WARREN, MI</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="#projects" class="nav-link">PROJECTS</a>
+    <a href="#about" class="nav-link">ABOUT</a>
+    <a href="mailto:BJG2495@gmail.com" class="nav-link nav-cta">CONTACT →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header>
+  <div class="hero-grid"></div>
+  <div class="hero-badge fade-up-1">
+    <span class="pulse-dot"></span>
+    SYSTEM ONLINE · WARREN_MI · AI TOOLS FOR THE FLOOR
+  </div>
+  <h1 class="fade-up-2">
+    AI-POWERED TOOLS<br>
+    <span class="bronze">BUILT BY OPERATORS,</span><br>
+    FOR OPERATORS.
+  </h1>
+  <div class="hero-rule fade-up-3"></div>
+  <p class="hero-p fade-up-4">
+    Bridging the gap between shop-floor grit and advanced pattern recognition.
+    Every tool in this portfolio solves a real problem from someone who has
+    actually run the machines.
+  </p>
+  <div class="stats fade-up-4">
+    <div><div class="stat-num">9</div><div class="stat-label">TOOLS BUILT</div></div>
+    <div><div class="stat-num">6</div><div class="stat-label">LIVE DEMOS</div></div>
+    <div><div class="stat-num">1</div><div class="stat-label">CLIENT DEPLOYED</div></div>
+    <div><div class="stat-num">∞</div><div class="stat-label">PROBLEMS TO SOLVE</div></div>
+  </div>
+</header>
+
+<!-- DIVIDER -->
+<div class="section-divider">
+  <div class="divider-line"></div>
+  <span class="divider-label">DEPLOYED SYSTEMS</span>
+  <div class="divider-line"></div>
+</div>
+
+<!-- PROJECTS -->
+<main class="projects-grid" id="projects">
+
+  <!-- TRUTH SCANNER -->
+  <div class="card">
+    <div class="card-accent-line" style="background:#2EC5FF"></div>
+    <div class="card-index">01</div>
+    <div class="card-meta">
+      <span class="card-tag" style="color:#2EC5FF">MISINFORMATION DETECTION</span>
+      <span class="card-badge" style="color:#2EC5FF;border-color:#2EC5FF44">● LIVE</span>
+    </div>
+    <div class="card-name">Truth Scanner</div>
+    <div class="card-tagline" style="color:#2EC5FF">ALL SOURCES · NO AGENDA · YOU DECIDE</div>
+    <div class="card-rule"></div>
+    <p class="card-desc">Paste any claim, headline, social post, or image. Truth Scanner extracts verifiable claims, cross-references corroborating and contradicting sources, detects manipulation patterns, and returns a credibility score with a plain-language verdict.</p>
+    <div class="card-stack">
+      <span class="stack-tag">Claude AI</span>
+      <span class="stack-tag">Web Search</span>
+      <span class="stack-tag">Source Cross-Reference</span>
+      <span class="stack-tag">React</span>
+    </div>
+    <div class="video-slot">
+      <a class="video-btn" href="https://youtube.com/shorts/70HgZzcJdH8" target="_blank" rel="noopener noreferrer">
+        <div class="vbtn-circle"><span class="vbtn-play">▶</span></div>
+        <div>
+          <div class="vbtn-label">DEMO: Scanning a viral misinformation post</div>
+          <div class="vbtn-sub">OPENS IN NEW TAB →</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- VISION ASSIST -->
+  <div class="card">
+    <div class="card-accent-line" style="background:#1FA3C9"></div>
+    <div class="card-index">02</div>
+    <div class="card-meta">
+      <span class="card-tag" style="color:#1FA3C9">ACCESSIBILITY TOOL</span>
+      <span class="card-badge" style="color:#2EC5FF;border-color:#2EC5FF44">● LIVE</span>
+    </div>
+    <div class="card-name">Vision Assist</div>
+    <div class="card-tagline" style="color:#1FA3C9">COLOR BLINDNESS ASSISTANCE · POWERED BY GEMINI</div>
+    <div class="card-rule"></div>
+    <p class="card-desc">Upload any image and Vision Assist re-renders it with color-corrected overlays, descriptive labels, and accessibility annotations tailored to the viewer's specific type of color blindness. Built as a competition submission and portfolio proof-of-concept.</p>
+    <div class="card-stack">
+      <span class="stack-tag">Google Gemini</span>
+      <span class="stack-tag">Streamlit</span>
+      <span class="stack-tag">Python</span>
+      <span class="stack-tag">Image Processing</span>
+    </div>
+    <div class="video-slot">
+      <a class="video-btn" href="https://youtube.com/shorts/_uYnyHWRy_8" target="_blank" rel="noopener noreferrer">
+        <div class="vbtn-circle"><span class="vbtn-play">▶</span></div>
+        <div>
+          <div class="vbtn-label">DEMO: Live color correction walkthrough</div>
+          <div class="vbtn-sub">OPENS IN NEW TAB →</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- GREENLIGHT -->
+  <div class="card">
+    <div class="card-accent-line" style="background:#00E676"></div>
+    <div class="card-index">03</div>
+    <div class="card-meta">
+      <span class="card-tag" style="color:#00E676">DOMAIN-SPECIFIC AI</span>
+      <span class="card-badge" style="color:#2EC5FF;border-color:#2EC5FF44">● LIVE</span>
+    </div>
+    <div class="card-name">GreenLight AI</div>
+    <div class="card-tagline" style="color:#00E676">CANNABIS MARKETING COMPLIANCE OPERATOR</div>
+    <div class="card-rule"></div>
+    <p class="card-desc">Three-module cannabis marketing toolkit: a compliance auditor that scans ad copy against forbidden terminology with a full audit trail, a strain copy generator tuned to brand voice, and a visual prompt engine for AI-generated product packaging.</p>
+    <div class="card-stack">
+      <span class="stack-tag">React</span>
+      <span class="stack-tag">Compliance Logic</span>
+      <span class="stack-tag">Copy Matrix</span>
+      <span class="stack-tag">Mimir Logic Systems</span>
+    </div>
+    <div class="video-slot">
+      <a class="video-btn" href="https://youtube.com/shorts/TrCu296tt2M" target="_blank" rel="noopener noreferrer">
+        <div class="vbtn-circle"><span class="vbtn-play">▶</span></div>
+        <div>
+          <div class="vbtn-label">DEMO: Compliance audit on live ad copy</div>
+          <div class="vbtn-sub">OPENS IN NEW TAB →</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- SHOPBRAIN -->
+  <div class="card">
+    <div class="card-accent-line" style="background:#8A6A4A"></div>
+    <div class="card-index">04</div>
+    <div class="card-meta">
+      <span class="card-tag" style="color:#8A6A4A">MANUFACTURING AI</span>
+      <span class="card-badge" style="color:#8A6A4A;border-color:#8A6A4A44">● IN DEVELOPMENT</span>
+    </div>
+    <div class="card-name">ShopBrain</div>
+    <div class="card-tagline" style="color:#8A6A4A">COLD HEADING INTELLIGENCE PLATFORM</div>
+    <div class="card-rule"></div>
+    <p class="card-desc">AI assistant for cold heading shop floors. Captures machine setpoints, tooling configurations, and operator tribal knowledge into a structured, searchable system. Role-based access, deterministic limit validation, setup guides, and full audit logging. Built by an operator, for operators.</p>
+    <div class="card-stack">
+      <span class="stack-tag">FastAPI</span>
+      <span class="stack-tag">SQLite</span>
+      <span class="stack-tag">Streamlit</span>
+      <span class="stack-tag">pydantic-ai</span>
+      <span class="stack-tag">Ollama / Gemma 3</span>
+    </div>
+    <div class="video-slot">
+      <div class="video-placeholder">
+        <div class="vp-circle"><span style="color:#9A8F82;font-size:14px;opacity:.4">▶</span></div>
+        <span class="vp-label">PREVIEW: SetPoint validation demo — coming soon</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MILL CERT SCRAPER -->
+  <div class="card">
+    <div class="card-accent-line" style="background:#9A8F82"></div>
+    <div class="card-index">05</div>
+    <div class="card-meta">
+      <span class="card-tag" style="color:#9A8F82">DOCUMENT INTELLIGENCE</span>
+      <span class="card-badge" style="color:#9A8F82;border-color:#9A8F8244">● IN ACTIVE DEVELOPMENT</span>
+    </div>
+    <div class="card-name">Mill Cert Scraper</div>
+    <div class="card-tagline" style="color:#9A8F82">MULTI-DOCUMENT AI EXTRACTION & RECONCILIATION</div>
+    <div class="card-rule"></div>
+    <p class="card-desc">Deployed internal tool for an active industrial manufacturing facility in Warren, MI. Extracts and reconciles data from mill certs and lab reports, builds a Heat Master database, and auto-generates completed Weld Stud Certifications. Intake mode + Generate Cert mode.</p>
+    <div class="card-stack">
+      <span class="stack-tag">Google Gemini</span>
+      <span class="stack-tag">Streamlit</span>
+      <span class="stack-tag">Pydantic</span>
+      <span class="stack-tag">Google Sheets API</span>
+      <span class="stack-tag">Jinja2</span>
+    </div>
+    <div class="video-slot">
+      <div class="video-placeholder">
+        <div class="vp-circle"><span style="color:#9A8F82;font-size:14px;opacity:.4">▶</span></div>
+        <span class="vp-label">DEMO: Coming after API migration</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI RECEPTIONIST -->
+  <div class="card">
+    <div class="card-accent-line" style="background:#2EC5FF"></div>
+    <div class="card-index">06</div>
+    <div class="card-meta">
+      <span class="card-tag" style="color:#2EC5FF">BUSINESS AUTOMATION</span>
+      <span class="card-badge" style="color:#2EC5FF;border-color:#2EC5FF44">● LIVE</span>
+    </div>
+    <div class="card-name">AI Receptionist</div>
+    <div class="card-tagline" style="color:#2EC5FF">CONFIGURABLE · ANY INDUSTRY · 24/7 LEAD CAPTURE</div>
+    <div class="card-rule"></div>
+    <p class="card-desc">Fully configurable AI receptionist for any business. Paste your FAQs, pricing, and escalation rules — launch in under 10 minutes. Handles inbound inquiries, captures leads automatically through natural conversation, and routes urgent requests for immediate human review.</p>
+    <div class="card-stack">
+      <span class="stack-tag">Claude AI</span>
+      <span class="stack-tag">React</span>
+      <span class="stack-tag">Lead Capture</span>
+      <span class="stack-tag">Configurable</span>
+    </div>
+    <div class="video-slot">
+      <div class="video-placeholder">
+        <div class="vp-circle"><span style="color:#9A8F82;font-size:14px;opacity:.4">▶</span></div>
+        <span class="vp-label">DEMO: Coming soon</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIGITAL TOOLROOM -->
+  <div class="card">
+    <div class="card-accent-line" style="background:#1FA3C9"></div>
+    <div class="card-index">07</div>
+    <div class="card-meta">
+      <span class="card-tag" style="color:#1FA3C9">MANUFACTURING AI</span>
+      <span class="card-badge" style="color:#2EC5FF;border-color:#2EC5FF44">● LIVE</span>
+    </div>
+    <div class="card-name">Digital Toolroom</div>
+    <div class="card-tagline" style="color:#1FA3C9">DIE INVENTORY · REAL-TIME TRACKING · FLOOR-READY UI</div>
+    <div class="card-rule"></div>
+    <p class="card-desc">Industrial-grade die inventory management system for cold heading operations. Natural language filtering lets operators find tools instantly. Optimistic UI updates for unreliable shop WiFi. High-contrast dark theme designed for readability under sodium vapor lighting.</p>
+    <div class="card-stack">
+      <span class="stack-tag">React</span>
+      <span class="stack-tag">TypeScript</span>
+      <span class="stack-tag">Firebase</span>
+      <span class="stack-tag">Vite</span>
+    </div>
+    <div class="video-slot">
+      <a class="video-btn" href="https://mimir-digital-toolroom.netlify.app" target="_blank" rel="noopener noreferrer">
+        <div class="vbtn-circle"><span class="vbtn-play">▶</span></div>
+        <div>
+          <div class="vbtn-label">LIVE DEMO: mimir-digital-toolroom.netlify.app</div>
+          <div class="vbtn-sub">OPENS IN NEW TAB →</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- ROI CALCULATOR -->
+  <div class="card">
+    <div class="card-accent-line" style="background:#C49A3C"></div>
+    <div class="card-index">08</div>
+    <div class="card-meta">
+      <span class="card-tag" style="color:#C49A3C">SALES TOOL</span>
+      <span class="card-badge" style="color:#2EC5FF;border-color:#2EC5FF44">● LIVE</span>
+    </div>
+    <div class="card-name">ROI Calculator</div>
+    <div class="card-tagline" style="color:#C49A3C">AI AUTOMATION · COST ANALYSIS · BRANDED PDF REPORT</div>
+    <div class="card-rule"></div>
+    <p class="card-desc">Three-mode ROI calculator for AI automation. Enter numbers manually, describe your process in plain English, or upload a document — Claude analyzes it and calculates exactly how much manual work is costing you. Generates a branded downloadable PDF report with year 1 and 3-year savings projections.</p>
+    <div class="card-stack">
+      <span class="stack-tag">Claude AI</span>
+      <span class="stack-tag">React</span>
+      <span class="stack-tag">Document Analysis</span>
+      <span class="stack-tag">PDF Export</span>
+    </div>
+    <div class="video-slot">
+      <div class="video-placeholder">
+        <div class="vp-circle"><span style="color:#9A8F82;font-size:14px;opacity:.4">▶</span></div>
+        <span class="vp-label">DEMO: Coming soon</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HR COMPLIANCE AUDITOR -->
+  <div class="card">
+    <div class="card-accent-line" style="background:#00E676"></div>
+    <div class="card-index">09</div>
+    <div class="card-meta">
+      <span class="card-tag" style="color:#00E676">COMPLIANCE AI</span>
+      <span class="card-badge" style="color:#2EC5FF;border-color:#2EC5FF44">● LIVE</span>
+    </div>
+    <div class="card-name">HR Compliance Auditor</div>
+    <div class="card-tagline" style="color:#00E676">MICHIGAN LABOR LAW · STATUTE CITATIONS · READY-TO-USE REVISIONS</div>
+    <div class="card-rule"></div>
+    <p class="card-desc">AI-powered employee handbook auditor that cross-references policy language against Michigan state and federal labor law. Flags sections as Compliant, Non-Compliant, High-Risk, or Missing — Required, cites the specific statute violated, and generates revised policy language ready to copy and paste directly into the handbook.</p>
+    <div class="card-stack">
+      <span class="stack-tag">Prompt Engineering</span>
+      <span class="stack-tag">Michigan Labor Law</span>
+      <span class="stack-tag">Compliance Logic</span>
+      <span class="stack-tag">Google Gemini</span>
+    </div>
+    <div class="video-slot">
+      <div class="video-placeholder">
+        <div class="vp-circle"><span style="color:#9A8F82;font-size:14px;opacity:.4">▶</span></div>
+        <span class="vp-label">DEMO: Coming soon</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ABOUT -->
+<section class="about-section" id="about">
+  <div class="about-grid">
+    <div>
+      <div class="about-label">ABOUT THE FOUNDER</div>
+      <div class="about-title">BRIAN — OPERATOR & BUILDER</div>
+      <p class="about-p">Cold header machine operator at Cox Industries, Warren MI. Running a Jern Yao JBF-30B4SUL 4-station bolt former by day, building AI tools for the shop floor by night. Mimir Logic exists because the problems are real, the tribal knowledge is disappearing, and nobody else is building for this industry.</p>
+    </div>
+    <div>
+      <div class="about-label">WHAT I'M LOOKING FOR</div>
+      <div class="about-title">AI DEVELOPER ROLE</div>
+      <p class="about-p">Transitioning from machine operator to full-time AI developer. Every tool in this portfolio was self-taught and production-built. I bring domain expertise most developers will never have — and I ship fast.</p>
+      <div class="contact-links">
+        <a class="contact-link" href="mailto:BJG2495@gmail.com"><span class="contact-icon">✉</span> BJG2495@gmail.com</a>
+        <a class="contact-link" href="tel:5866966103"><span class="contact-icon">📱</span> 586-696-6103</a>
+        <a class="contact-link" href="https://github.com/MimirLogic/bjg2495.github.io" target="_blank"><span class="contact-icon">⬡</span> GitHub — MimirLogic</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-text">MIMIR LOGIC LLC — WARREN, MI</div>
+  <div class="footer-text">FIRE FOR EFFECT.</div>
+</footer>
+
+</body>
+</html>
